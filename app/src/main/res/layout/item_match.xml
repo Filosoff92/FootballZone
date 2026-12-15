@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="3dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="?attr/colorOutlineVariant">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/matchDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="15.12.2026 18:00"
+            android:textSize="12sp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <TextView
+            android:id="@+id/matchStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Завершён"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorPrimary"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <ImageView
+            android:id="@+id/homeCrest"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="Эмблема домашней команды"
+            android:src="@drawable/ic_launcher_foreground"
+            app:layout_constraintTop_toBottomOf="@id/matchDate"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/matchScore"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintHorizontal_chainStyle="spread" />
+
+        <TextView
+            android:id="@+id/matchScore"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="2 : 1"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnSurface"
+            app:layout_constraintTop_toTopOf="@id/homeCrest"
+            app:layout_constraintBottom_toBottomOf="@id/homeCrest"
+            app:layout_constraintStart_toEndOf="@id/homeCrest"
+            app:layout_constraintEnd_toStartOf="@id/awayCrest" />
+
+        <ImageView
+            android:id="@+id/awayCrest"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="Эмблема гостевой команды"
+            android:src="@drawable/ic_launcher_foreground"
+            app:layout_constraintTop_toTopOf="@id/homeCrest"
+            app:layout_constraintBottom_toBottomOf="@id/homeCrest"
+            app:layout_constraintStart_toEndOf="@id/matchScore"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <TextView
+            android:id="@+id/homeTeamName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Liverpool"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:maxLines="2"
+            app:layout_constraintTop_toBottomOf="@id/homeCrest"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/awayTeamName"
+            app:layout_constraintHorizontal_bias="0.5" />
+
+        <TextView
+            android:id="@+id/awayTeamName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Chelsea"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:maxLines="2"
+            app:layout_constraintTop_toTopOf="@id/homeTeamName"
+            app:layout_constraintStart_toEndOf="@id/homeTeamName"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</com.google.android.material.card.MaterialCardView>

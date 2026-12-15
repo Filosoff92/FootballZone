@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Base.Theme.FootballZone" parent="Theme.Material3.DayNight.NoActionBar">
+    </style>
+
+    <style name="Theme.FootballZone" parent="Base.Theme.FootballZone" />
+
+    <style name="Theme.FootballZone.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#10251B</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.FootballZone</item>
+    </style>
+
+</resources>
