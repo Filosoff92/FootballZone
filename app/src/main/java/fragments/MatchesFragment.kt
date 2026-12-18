@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -35,6 +36,10 @@ class MatchesFragment : Fragment() {
     private var showUpcoming = false
     private var showFavoritesOnly = false
 
+    private var displayedFinishedCount = 10
+    private var displayedUpcomingCount = 10
+    private var paginationRequestInProgress = false
+
     private val dateFormatter = DateTimeFormatter
         .ofPattern("dd.MM.yyyy HH:mm")
         .withZone(ZoneId.systemDefault())
@@ -55,6 +60,8 @@ class MatchesFragment : Fragment() {
         binding.matchesToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
                 showUpcoming = checkedId == binding.buttonUpcoming.id
+                displayedFinishedCount = 10
+                displayedUpcomingCount = 10
                 displayMatches()
             }
         }
@@ -63,9 +70,14 @@ class MatchesFragment : Fragment() {
             if (isChecked) {
                 showFavoritesOnly =
                     checkedId == binding.buttonFavoriteTeams.id
+
+                displayedFinishedCount = 10
+                displayedUpcomingCount = 10
                 displayMatches()
             }
         }
+
+        setupScrollListener()
 
         viewModel.loadMatches()
 
@@ -76,12 +88,14 @@ class MatchesFragment : Fragment() {
                     binding.progressBar.visibility =
                         if (state.isLoading) View.VISIBLE else View.GONE
 
+                    paginationRequestInProgress = state.isLoadingMore
+
                     when {
                         state.isLoading -> {
                             binding.statusText.text = "Загружаем матчи..."
                         }
 
-                        state.errorMessage != null -> {
+                        state.errorMessage != null && state.matches.isEmpty() -> {
                             binding.statusText.text =
                                 "Ошибка: ${state.errorMessage}"
                             binding.matchesContainer.removeAllViews()
@@ -90,9 +104,88 @@ class MatchesFragment : Fragment() {
                         else -> {
                             allMatches = state.matches
                             displayMatches()
+
+                            if (state.errorMessage != null) {
+                                binding.statusText.append(
+                                    "\n${state.errorMessage}"
+                                )
+                            }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    private fun setupScrollListener() {
+        val scrollView = binding.matchesContainer.parent as? ScrollView ?: return
+
+        scrollView.setOnScrollChangeListener {
+                view: View,
+                _: Int,
+                scrollY: Int,
+                _: Int,
+                _: Int ->
+
+            val contentHeight = binding.matchesContainer.height
+            val visibleHeight = view.height
+
+            if (scrollY + visibleHeight >= contentHeight - 200) {
+                loadNextMatchesPage()
+            }
+        }
+    }
+
+    private fun loadNextMatchesPage() {
+        if (paginationRequestInProgress) return
+
+        val favoriteIds = favoritesManager.getFavorites()
+
+        val matchesToDisplay = if (showFavoritesOnly) {
+            allMatches.filter {
+                it.homeTeam.id in favoriteIds ||
+                        it.awayTeam.id in favoriteIds
+            }
+        } else {
+            allMatches
+        }
+
+        if (showUpcoming) {
+            val upcoming = matchesToDisplay
+                .filter {
+                    it.status !in listOf(
+                        "FINISHED",
+                        "AWARDED",
+                        "IN_PLAY",
+                        "PAUSED",
+                        "SUSPENDED",
+                        "EXTRA_TIME",
+                        "PENALTY_SHOOTOUT"
+                    )
+                }
+                .sortedBy {
+                    parseDate(it.utcDate)
+                }
+
+            if (displayedUpcomingCount < upcoming.size) {
+                displayedUpcomingCount += 10
+                displayMatches()
+            }
+        } else {
+            val finished = matchesToDisplay
+                .filter {
+                    it.status == "FINISHED" || it.status == "AWARDED"
+                }
+                .sortedByDescending {
+                    parseDate(it.utcDate)
+                }
+
+            if (displayedFinishedCount < finished.size) {
+                displayedFinishedCount += 10
+                displayMatches()
+            } else {
+                paginationRequestInProgress = true
+                viewModel.loadOlderMatches()
             }
         }
     }
@@ -108,14 +201,19 @@ class MatchesFragment : Fragment() {
     private fun displayMatches() {
         val currentBinding = _binding ?: return
 
+        val scrollView =
+            currentBinding.matchesContainer.parent as? ScrollView
+
+        val previousScrollY = scrollView?.scrollY ?: 0
+
         currentBinding.matchesContainer.removeAllViews()
 
         val favoriteIds = favoritesManager.getFavorites()
 
         val matchesToDisplay = if (showFavoritesOnly) {
-            allMatches.filter { match ->
-                match.homeTeam.id in favoriteIds ||
-                        match.awayTeam.id in favoriteIds
+            allMatches.filter {
+                it.homeTeam.id in favoriteIds ||
+                        it.awayTeam.id in favoriteIds
             }
         } else {
             allMatches
@@ -125,7 +223,9 @@ class MatchesFragment : Fragment() {
             .filter {
                 it.status == "FINISHED" || it.status == "AWARDED"
             }
-            .sortedByDescending { parseDate(it.utcDate) }
+            .sortedByDescending {
+                parseDate(it.utcDate)
+            }
 
         val live = matchesToDisplay
             .filter {
@@ -137,7 +237,9 @@ class MatchesFragment : Fragment() {
                     "PENALTY_SHOOTOUT"
                 )
             }
-            .sortedByDescending { parseDate(it.utcDate) }
+            .sortedByDescending {
+                parseDate(it.utcDate)
+            }
 
         val upcoming = matchesToDisplay
             .filter {
@@ -151,22 +253,47 @@ class MatchesFragment : Fragment() {
                     "PENALTY_SHOOTOUT"
                 )
             }
-            .sortedBy { parseDate(it.utcDate) }
+            .sortedBy {
+                parseDate(it.utcDate)
+            }
 
         val filterDescription =
             if (showFavoritesOnly) "избранных команд" else "всех команд"
 
         if (showUpcoming) {
-            currentBinding.statusText.text =
-                "Предстоящие матчи $filterDescription: ${upcoming.size}"
+            val visibleUpcoming = upcoming.take(displayedUpcomingCount)
 
-            addMatchSection("ПРЕДСТОЯЩИЕ МАТЧИ", upcoming)
+            currentBinding.statusText.text =
+                "Предстоящие матчи $filterDescription: показано ${visibleUpcoming.size} из ${upcoming.size}"
+
+            addMatchSection("ПРЕДСТОЯЩИЕ МАТЧИ", visibleUpcoming)
+
         } else {
-            currentBinding.statusText.text =
-                "Результаты $filterDescription: ${finished.size} • Играют: ${live.size}"
+            val visibleFinished = finished.take(displayedFinishedCount)
 
-            addMatchSection("ПОСЛЕДНИЕ МАТЧИ", finished)
+            currentBinding.statusText.text =
+                "Результаты $filterDescription: показано ${visibleFinished.size} из ${finished.size} • Играют: ${live.size}"
+
+            addMatchSection("ПОСЛЕДНИЕ МАТЧИ", visibleFinished)
             addMatchSection("СЕЙЧАС ИГРАЮТ", live)
+        }
+
+        val hasMoreToShow = if (showUpcoming) {
+            displayedUpcomingCount < upcoming.size
+        } else {
+            displayedFinishedCount < finished.size ||
+                    viewModel.uiState.value.hasMore
+        }
+
+        if (hasMoreToShow) {
+            val moreText = TextView(requireContext()).apply {
+                text = "Прокрути вниз, чтобы загрузить следующие матчи"
+                textSize = 13f
+                setPadding(8, 16, 8, 24)
+                gravity = android.view.Gravity.CENTER
+            }
+
+            currentBinding.matchesContainer.addView(moreText)
         }
 
         if (currentBinding.matchesContainer.childCount == 0) {
@@ -190,6 +317,10 @@ class MatchesFragment : Fragment() {
             }
 
             currentBinding.matchesContainer.addView(emptyText)
+        }
+
+        scrollView?.post {
+            scrollView.scrollTo(0, previousScrollY)
         }
     }
 

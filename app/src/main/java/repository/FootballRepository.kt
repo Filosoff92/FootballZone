@@ -9,8 +9,16 @@ class FootballRepository {
 
     private val api = RetrofitClient.api
 
-    suspend fun getMatches(competitionCode: String = "PL"): List<FootballMatch> {
-        val response = api.getMatches(competitionCode)
+    suspend fun getMatches(
+        competitionCode: String = "PL",
+        dateFrom: String? = null,
+        dateTo: String? = null
+    ): List<FootballMatch> {
+        val response = api.getMatches(
+            competitionCode = competitionCode,
+            dateFrom = dateFrom,
+            dateTo = dateTo
+        )
 
         if (response.isSuccessful) {
             return response.body()?.matches ?: emptyList()

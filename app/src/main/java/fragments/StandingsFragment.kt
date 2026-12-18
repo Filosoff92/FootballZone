@@ -104,24 +104,29 @@ class StandingsFragment : Fragment() {
         val row = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            minimumHeight = dp(58)
-            setPadding(dp(2), dp(6), dp(2), dp(6))
+            minimumHeight = dp(54)
+            setPadding(dp(2), dp(4), dp(2), dp(4))
             setBackgroundColor(backgroundColor)
         }
 
-        row.addView(createCell(position.toString(), 36, textColor))
+        row.addView(createCell(position.toString(), 26, textColor))
 
         val clubLayout = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(dp(156), dp(48))
-            setPadding(dp(6), 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                dp(48),
+                1f
+            )
+            setPadding(dp(3), 0, 0, 0)
         }
 
         val crestView = ImageView(requireContext()).apply {
-            layoutParams = LinearLayout.LayoutParams(dp(26), dp(26))
+            layoutParams = LinearLayout.LayoutParams(dp(22), dp(22))
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "Эмблема $name"
+
             load(crest) {
                 placeholder(R.drawable.ic_launcher_foreground)
                 error(R.drawable.ic_launcher_foreground)
@@ -130,26 +135,27 @@ class StandingsFragment : Fragment() {
 
         val nameView = TextView(requireContext()).apply {
             layoutParams = LinearLayout.LayoutParams(
-                dp(124),
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                0,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                1f
             )
             text = name
-            textSize = 12f
+            textSize = 10f
             setTextColor(textColor)
             maxLines = 2
-            setPadding(dp(6), 0, 0, 0)
+            setPadding(dp(4), 0, dp(2), 0)
         }
 
         clubLayout.addView(crestView)
         clubLayout.addView(nameView)
         row.addView(clubLayout)
 
-        row.addView(createCell(played.toString(), 34, textColor))
-        row.addView(createCell(won.toString(), 34, textColor))
-        row.addView(createCell(draw.toString(), 34, textColor))
-        row.addView(createCell(lost.toString(), 34, textColor))
-        row.addView(createCell(goals, 54, textColor))
-        row.addView(createCell(points.toString(), 42, textColor, true))
+        row.addView(createCell(played.toString(), 25, textColor))
+        row.addView(createCell(won.toString(), 25, textColor))
+        row.addView(createCell(draw.toString(), 25, textColor))
+        row.addView(createCell(lost.toString(), 25, textColor))
+        row.addView(createCell(goals, 42, textColor))
+        row.addView(createCell(points.toString(), 32, textColor, true))
 
         binding.standingsContainer.addView(row)
 
@@ -177,7 +183,7 @@ class StandingsFragment : Fragment() {
             )
             gravity = Gravity.CENTER
             text = value
-            textSize = 12f
+            textSize = 11f
             setTextColor(color)
 
             if (bold) {

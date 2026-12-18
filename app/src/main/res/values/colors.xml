@@ -2,4 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="football_green">#2E7D32</color>
+    <color name="football_green_dark">#10251B</color>
+    <color name="button_unselected">#26352E</color>
+    <color name="button_text_selected">#FFFFFF</color>
+    <color name="button_text_unselected">#C5D3C9</color>
 </resources>

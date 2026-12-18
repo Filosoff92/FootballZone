@@ -36,6 +36,10 @@
             android:layout_weight="1"
             android:text="Все команды"
             android:textSize="12sp"
+            android:textAllCaps="false"
+            android:backgroundTint="@color/button_toggle_background"
+            android:textColor="@color/button_toggle_text"
+            app:strokeWidth="0dp"
             app:cornerRadius="12dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -45,6 +49,10 @@
             android:layout_weight="1"
             android:text="★ Избранное"
             android:textSize="12sp"
+            android:textAllCaps="false"
+            android:backgroundTint="@color/button_toggle_background"
+            android:textColor="@color/button_toggle_text"
+            app:strokeWidth="0dp"
             app:cornerRadius="12dp" />
 
     </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -68,6 +76,10 @@
             android:layout_weight="1"
             android:text="Результаты"
             android:textSize="13sp"
+            android:textAllCaps="false"
+            android:backgroundTint="@color/button_toggle_background"
+            android:textColor="@color/button_toggle_text"
+            app:strokeWidth="0dp"
             app:cornerRadius="12dp" />
 
         <com.google.android.material.button.MaterialButton
@@ -77,19 +89,13 @@
             android:layout_weight="1"
             android:text="Предстоящие"
             android:textSize="13sp"
+            android:textAllCaps="false"
+            android:backgroundTint="@color/button_toggle_background"
+            android:textColor="@color/button_toggle_text"
+            app:strokeWidth="0dp"
             app:cornerRadius="12dp" />
 
     </com.google.android.material.button.MaterialButtonToggleGroup>
-
-    <ProgressBar
-        android:id="@+id/progressBar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/matchesToggleGroup"
-        app:layout_constraintBottom_toTopOf="@id/statusText"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
 
     <TextView
         android:id="@+id/statusText"
@@ -119,5 +125,16 @@
             android:orientation="vertical" />
 
     </ScrollView>
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:visibility="gone"
+        android:elevation="8dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
